@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Committee Dashboard - MessID</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+
+<header>
+    <h1>MessID - Committee Dashboard</h1>
+    <nav>
+        <span>{{ current_user.username }} ({{ current_user.role }})</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="dashboard">
+
+    <!-- Reports Overview -->
+    <div class="card">
+        <h2>Reports & Analytics</h2>
+        <p>Total Students: {{ total_students }}</p>
+        <p>Total Complaints: {{ total_complaints }}</p>
+        <p>Current Crowd: {{ crowd_status }}</p>
+    </div>
+
+    <!-- Historical Analytics -->
+    <div class="card">
+        <h2>Historical Data</h2>
+        <table>
+            <thead><tr><th>Meal</th><th>Date</th><th>Attendance</th></tr></thead>
+            <tbody>
+                {% for log in attendance_logs %}
+                <tr>
+                    <td>{{ log.meal }}</td>
+                    <td>{{ log.entry_time.date() }}</td>
+                    <td>{{ log.inside_status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Policy Overview -->
+    <div class="card">
+        <h2>Policy Overview</h2>
+        <p>{{ policy_text }}</p>
+    </div>
+
+</div>
+
+<!-- ---------------- Chatbot ---------------- -->
+<div id="chatbot-btn" onclick="openModal('chatbot-modal')">💬</div>
+<div id="chatbot-modal" class="modal">
+  <div class="modal-content">
+    <h3>MessID AI Chatbot</h3>
+    <div id="chat-messages" class="messages"></div>
+    <textarea id="chat-input" placeholder="Type your message..."></textarea><br>
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="closeModal('chatbot-modal')">Close</button>
+  </div>
+</div>
+
+</body>
+</html>

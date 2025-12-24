@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard - MessID</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+
+<!-- ---------------- Navbar ---------------- -->
+<header>
+    <h1>MessID - Student Dashboard</h1>
+    <nav>
+        <span>{{ current_user.username }} ({{ current_user.role }})</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<!-- ---------------- Dashboard Cards ---------------- -->
+<div class="dashboard">
+
+    <!-- Today's Menu -->
+    <div class="card">
+        <h2>Today's Menu</h2>
+        <p>
+            {% for item in menu %}
+                {{ item }}<br>
+            {% endfor %}
+        </p>
+    </div>
+
+    <!-- Meal Timings -->
+    <div class="card">
+        <h2>Meal Timings</h2>
+        <p>Breakfast: 8:00 AM - 9:30 AM</p>
+        <p>Lunch: 12:00 PM - 2:00 PM</p>
+        <p>Dinner: 7:00 PM - 8:30 PM</p>
+    </div>
+
+    <!-- Live Crowd Status -->
+    <div class="card">
+        <h2>Live Crowd Status</h2>
+        <span class="status low">Low</span>
+    </div>
+
+    <!-- AI Predicted Best Time -->
+    <div class="card">
+        <h2>Best Time to Come</h2>
+        <p>{{ best_time }}</p>
+    </div>
+
+    <!-- Special Item Eligibility -->
+    <div class="card">
+        <h2>Special Item Eligibility</h2>
+        {% if eligible %}
+            <p>You can take sweets/special items</p>
+            <button onclick="takeSpecialItem(this)">Take Item</button>
+        {% else %}
+            <p>Already taken / Not eligible</p>
+        {% endif %}
+    </div>
+
+    <!-- News / Headlines -->
+    <div class="card">
+        <h2>News / Headlines</h2>
+        <marquee behavior="scroll" direction="up" scrollamount="2">
+            {% for n in news %}
+                <p>{{ n.headline }}</p>
+            {% endfor %}
+        </marquee>
+    </div>
+
+</div>
+
+<!-- ---------------- Complaint Form ---------------- -->
+<div class="card" style="margin:2rem;">
+    <h2>Submit Complaint</h2>
+    <form action="{{ url_for('submit_complaint') }}" method="POST" enctype="multipart/form-data">
+        <input type="text" name="title" placeholder="Title" required><br><br>
+        <textarea name="description" placeholder="Describe your issue" required></textarea><br><br>
+        <input type="file" name="image" accept="image/*" onchange="previewComplaintImage(this,'imgPreview')"><br><br>
+        <img id="imgPreview" src="#" alt="Image Preview" style="display:none; max-width:200px;"><br>
+        <button type="submit">Submit</button>
+    </form>
+</div>
+
+<!-- ---------------- Real-Time Entry Logs ---------------- -->
+<div class="card" style="margin:2rem;">
+    <h2>Entry Logs</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Meal</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in entry_logs %}
+                <tr>
+                    <td>{{ log.entry_time }}</td>
+                    <td>{{ log.meal }}</td>
+                    <td>{{ "INSIDE" if log.inside_status else "TEMP EXIT" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ---------------- Chatbot (Universal) ---------------- -->
+<div id="chatbot-btn" onclick="openModal('chatbot-modal')">💬</div>
+
+<div id="chatbot-modal" class="modal">
+  <div class="modal-content">
+    <h3>MessID AI Chatbot</h3>
+    <div id="chat-messages" class="messages"></div>
+    <textarea id="chat-input" placeholder="Type your message..."></textarea><br>
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="closeModal('chatbot-modal')">Close</button>
+  </div>
+</div>
+
+</body>
+</html>

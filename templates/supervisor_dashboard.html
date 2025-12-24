@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Supervisor Dashboard - MessID</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+
+<header>
+    <h1>MessID - Supervisor Dashboard</h1>
+    <nav>
+        <span>{{ current_user.username }} ({{ current_user.role }})</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="dashboard">
+
+    <!-- Complaints (including escalated) -->
+    <div class="card">
+        <h2>All Complaints</h2>
+        <table>
+            <thead>
+                <tr><th>Title</th><th>Student</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td>{{ c.title }}</td>
+                    <td>{{ c.student_id }}</td>
+                    <td>{{ c.status }}</td>
+                    <td>
+                        {% if c.status != "Closed" %}
+                            <button onclick="alert('Resolved with remarks')">Resolve</button>
+                        {% else %}
+                            Closed
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Menu Update -->
+    <div class="card">
+        <h2>Update Menu</h2>
+        <textarea id="menuTextarea" placeholder="Update today's menu"></textarea><br>
+        <button onclick="updateMenu(this,'menuTextarea')">Update Menu</button>
+    </div>
+
+    <!-- Post News -->
+    <div class="card">
+        <h2>Post News / Headlines</h2>
+        <textarea id="newsTextarea" placeholder="Write news or announcement"></textarea><br>
+        <button onclick="postNews(this,'newsTextarea')">Post News</button>
+    </div>
+
+    <!-- Guest Pass Approval -->
+    <div class="card">
+        <h2>Guest Passes</h2>
+        <table>
+            <thead><tr><th>Name</th><th>Approved</th></tr></thead>
+            <tbody>
+                {% for g in guest_entries %}
+                <tr>
+                    <td>{{ g.name }}</td>
+                    <td>
+                        {% if not g.approved %}
+                            <button onclick="approveGuest(this)">Approve</button>
+                        {% else %}
+                            Approved
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- ---------------- Chatbot ---------------- -->
+<div id="chatbot-btn" onclick="openModal('chatbot-modal')">💬</div>
+<div id="chatbot-modal" class="modal">
+  <div class="modal-content">
+    <h3>MessID AI Chatbot</h3>
+    <div id="chat-messages" class="messages"></div>
+    <textarea id="chat-input" placeholder="Type your message..."></textarea><br>
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="closeModal('chatbot-modal')">Close</button>
+  </div>
+</div>
+
+</body>
+</html>
